@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Christmas Dandelion Wish</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #071324;
+      --bg-mid: #0c2635;
+      --bg-bottom: #0d3328;
+      --gold: #f5d380;
+      --cream: #fff8eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bottom) 100%);
+      color: var(--cream);
+      font-family: 'Nunito', sans-serif;
+      user-select: none;
+    }
+
+    canvas#skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .scene {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 26px 16px 32px;
+    }
+
+    header {
+      text-align: center;
+      animation: fadeDown 1.1s ease-out both;
+    }
+
+    header h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.3rem, 5vw, 3.6rem);
+      font-weight: 400;
+      color: var(--gold);
+      text-shadow: 0 0 18px rgba(245, 211, 128, 0.55), 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .dandelion-stage {
+      position: relative;
+      width: 240px;
+      height: 300px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .dandelion-svg {
+      width: 210px;
+      height: 295px;
+      filter: drop-shadow(0 0 18px rgba(245, 211, 128, 0.35));
+      transform-origin: bottom center;
+      animation: gentleSway 6s ease-in-out infinite;
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f5d380, #d4a446);
+      color: #1c1306;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(245, 211, 128, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 22px rgba(245, 211, 128, 0.5);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: rgba(3, 10, 18, 0.68);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .letter-card {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      background: linear-gradient(160deg, rgba(16, 38, 52, 0.94), rgba(14, 42, 34, 0.94));
+      border: 1px solid rgba(245, 211, 128, 0.45);
+      border-radius: 22px;
+      padding: 34px 28px 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .letter-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.3rem;
+      text-align: center;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .letter-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.28rem;
+      line-height: 1.78;
+      color: var(--cream);
+      user-select: text;
+    }
+
+    .letter-sign {
+      margin-top: 18px;
+      text-align: right;
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.55rem;
+      color: var(--gold);
+    }
+
+    .close-x {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      color: var(--gold);
+      font-size: 1.45rem;
+      cursor: pointer;
+    }
+
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background music (place papahiram.mp3 in the same folder as this HTML file) -->
+  <audio id="bgMusic" src="papahiram.mp3" autoplay loop preload="auto"></audio>
+
+  <canvas id="skyCanvas"></canvas>
+
+  <main class="scene">
+    <header>
+      <h1>A Christmas Dandelion Wish</h1>
+    </header>
+
+    <div class="dandelion-stage" id="dandelionStage" title="Tap to read the letter">
+      <svg class="dandelion-svg" viewBox="0 0 240 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.95" />
+            <stop offset="45%" stop-color="#f5d380" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#f5d380" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="stemGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7fa87a" />
+            <stop offset="100%" stop-color="#2c5339" />
+          </linearGradient>
+        </defs>
+
+        <circle cx="120" cy="112" r="88" fill="url(#coreGlow)" />
+        <path d="M120 112 Q114 220 124 340" stroke="url(#stemGrad)" stroke-width="5" fill="none" stroke-linecap="round" />
+
+        <path d="M120 278 C98 260, 82 268, 76 286 C95 288, 108 286, 120 278 Z" fill="#1e5631" stroke="#3c8d52" stroke-width="1" />
+        <path d="M121 280 C143 262, 160 270, 166 288 C146 290, 134 288, 121 280 Z" fill="#1e5631" stroke="#3c8d52" stroke-width="1" />
+        <circle cx="117" cy="279" r="5" fill="#c0392b" />
+        <circle cx="125" cy="282" r="4.5" fill="#e74c3c" />
+        <circle cx="121" cy="274" r="4" fill="#a93226" />
+
+        <g id="seedHead"></g>
+
+        <circle cx="120" cy="112" r="10" fill="#e8c26b" />
+        <circle cx="120" cy="112" r="6" fill="#fff6d6" />
+      </svg>
+    </div>
+
+    <div class="controls-row">
+      <button class="btn-primary" id="openLetterBtn">Read Letter</button>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="letterModal">
+    <div class="letter-card">
+      <button class="close-x" id="closeLetterBtn" aria-label="Close">×</button>
+      <h2 class="letter-title">For You This Christmas</h2>
+      <p class="letter-body">
+        Tonight, as the winter air turns quiet and every light feels a little softer, I send this dandelion wish to you with the same heart behind “Papahiram”—hoping that if your own eyes are tired of seeing only your flaws, you could borrow mine for a moment and see how gentle, worthy, and deeply loved you truly are, so that every heavy thought dissolves into peace, your home stays warm with comfort, and the new year greets you with the brightest grace.
+      </p>
+      <div class="letter-sign">— Merry Christmas, always</div>
+    </div>
+  </div>
+
+  <script>
+    // Autoplay background music with fallback on first interaction if browser blocks autoplay
+    const bgMusic = document.getElementById("bgMusic");
+    bgMusic.volume = 0.7;
+
+    function tryPlayMusic() {
+      bgMusic.play().catch(() => {
+        const resumeOnInteract = () => {
+          bgMusic.play().catch(() => {});
+          document.removeEventListener("click", resumeOnInteract);
+          document.removeEventListener("touchstart", resumeOnInteract);
+        };
+        document.addEventListener("click", resumeOnInteract, { once: true });
+        document.addEventListener("touchstart", resumeOnInteract, { once: true });
+      });
+    }
+
+    window.addEventListener("load", tryPlayMusic);
+
+    // Build SVG dandelion seed head
+    const seedHead = document.getElementById("seedHead");
+    const seedCount = 34;
+    for (let i = 0; i < seedCount; i++) {
+      const angle = (i / seedCount) * Math.PI * 2;
+      const len = i % 2 === 0 ? 64 : 50;
+      const x2 = 120 + Math.cos(angle) * len;
+      const y2 = 112 + Math.sin(angle) * len;
+
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", "120");
+      line.setAttribute("y1", "112");
+      line.setAttribute("x2", x2);
+      line.setAttribute("y2", y2);
+      line.setAttribute("stroke", "rgba(255, 245, 210, 0.72)");
+      line.setAttribute("stroke-width", "1.1");
+      seedHead.appendChild(line);
+
+      const tip = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      tip.setAttribute("cx", x2);
+      tip.setAttribute("cy", y2);
+      tip.setAttribute("r", i % 3 === 0 ? "2.6" : "1.8");
+      tip.setAttribute("fill", i % 4 === 0 ? "#f5d380" : "#fffdf5");
+      seedHead.appendChild(tip);
+    }
+
+    // Letter modal controls (hidden by default)
+    const letterModal = document.getElementById("letterModal");
+    document.getElementById("openLetterBtn").addEventListener("click", () => {
+      letterModal.classList.add("open");
+    });
+    document.getElementById("dandelionStage").addEventListener("click", () => {
+      letterModal.classList.add("open");
+    });
+    document.getElementById("closeLetterBtn").addEventListener("click", () => {
+      letterModal.classList.remove("open");
+    });
+    letterModal.addEventListener("click", (e) => {
+      if (e.target === letterModal) letterModal.classList.remove("open");
+    });
+
+    // Sky canvas animation (twinkling stars & falling snow)
+    const canvas = document.getElementById("skyCanvas");
+    const ctx = canvas.getContext("2d");
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const stars = Array.from({ length: 70 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height * 0.72,
+      r: Math.random() * 1.6 + 0.4,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.015 + Math.random() * 0.02
+    }));
+
+    const snowflakes = Array.from({ length: 85 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 2.8 + 0.9,
+      vy: 0.45 + Math.random() * 1.15,
+      vx: (Math.random() - 0.5) * 0.45,
+      alpha: 0.35 + Math.random() * 0.55
+    }));
+
+    function animateSky() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (const s of stars) {
+        s.phase += s.speed;
+        const alpha = 0.25 + (Math.sin(s.phase) + 1) * 0.35;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 248, 220, ${alpha})`;
+        ctx.fill();
+      }
+
+      for (const f of snowflakes) {
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.y * 0.01) * 0.25;
+        if (f.y > height + 5) {
+          f.y = -8;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width + 5) f.x = -5;
+        if (f.x < -5) f.x = width + 5;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+        ctx.fill();
+      }
+
+      requestAnimationFrame(animateSky);
+    }
+
+    animateSky();
+  </script>
+</body>
+</html>
